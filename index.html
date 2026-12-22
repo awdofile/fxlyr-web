@@ -21,6 +21,8 @@
 html,body{height:100%;overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Archivo,system-ui,sans-serif;overflow:hidden}
 button,select,input{font:inherit;color:inherit}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input[type=text],input[type=number],input:not([type]),textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -1162,7 +1164,8 @@ fileIn.onchange=()=>{loadFile(fileIn.files[0]);fileIn.value=''};
 document.getElementById('bRandom').onclick=()=>{randomImage();presetThumbs={};toast('New sample image')};
 document.getElementById('bUndo').onclick=doUndo;document.getElementById('bRedo').onclick=doRedo;
 const bCmp=document.getElementById('bCompare');const cmp=v=>{comparing=v;dirty=true;bCmp.classList.toggle('pri',v)};
-bCmp.addEventListener('pointerdown',()=>cmp(true));for(const ev of['pointerup','pointerleave','pointercancel'])bCmp.addEventListener(ev,()=>cmp(false));
+bCmp.addEventListener('pointerdown',e=>{e.preventDefault();cmp(true)});bCmp.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});for(const ev of['pointerup','pointerleave','pointercancel'])bCmp.addEventListener(ev,()=>cmp(false));
 const bMotion=document.getElementById('bMotion');bMotion.onclick=()=>{motion=!motion;bMotion.textContent=motion?'Pause motion':'Resume motion';dirty=true};
 function updPlay(){document.getElementById('bPlay').textContent=src.video&&!src.el.paused?'❚❚':'▶'}
 document.getElementById('bPlay').onclick=()=>{if(!src.video)return;if(src.el.paused)src.el.play().catch(()=>{});else src.el.pause();setTimeout(updPlay,30)};
