@@ -43,6 +43,7 @@ header{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1p
 .btn svg{width:16px;height:16px;flex:none}
 .sp{flex:1}
 .ico{width:36px;padding:0;justify-content:center}
+.split{display:inline-flex}.split #bExport{border-radius:8px 0 0 8px}.split #bExOpts{border-radius:0 8px 8px 0;width:34px;padding:0;justify-content:center;border-left:1px solid rgba(255,255,255,.35)}
 </style>
 <div id="splash" aria-label="FXLYR is loading. Tap to skip." role="img" style="position:fixed;inset:0;z-index:100;background:#1c1d1a;touch-action:none;cursor:pointer"><canvas id="splashCv" style="width:100%;height:100%;display:block"></canvas></div>
 <script>
@@ -106,7 +107,7 @@ header{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1p
   <button class="btn ico ghost" id="bRedo" title="Redo (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
   <span class="sp"></span>
   <button class="btn ico ghost" id="bSettings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-  <button class="btn pri" id="bExport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v12m0 0 5-5m-5 5-5-5M4 20h16"/></svg>Export</button>
+  <span class="split"><button class="btn pri" id="bExport" title="Save with your last settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v12m0 0 5-5m-5 5-5-5M4 20h16"/></svg>Save</button><button class="btn pri" id="bExOpts" title="Save options" aria-label="Save options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button></span>
   <input type="file" id="file" accept="image/*,video/*" hidden>
 </header>
 
@@ -244,10 +245,15 @@ body.compact .pane{padding:8px}
   .tabs button{padding:9px}
   #stGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
   header{padding:6px 10px;gap:4px}
-  header .btn:not(.pri){font-size:0;width:40px;padding:0;justify-content:center;gap:0}
+  header .btn:not(.pri){font-size:0;width:36px;padding:0;justify-content:center;gap:0}
+  header{gap:3px!important;padding:6px 8px!important}
+  .logo i{width:11px;height:11px}
+  header .split #bExport{padding:0 10px 0 9px;gap:4px}
   header .btn svg{width:18px;height:18px}
-  header .btn.pri{padding:0 12px;margin-left:auto}
-  .logo{font-size:18px;margin-right:auto}
+  header .btn.pri{padding:0 12px}
+  header .split{margin-left:auto}
+  header .split #bExOpts{width:32px;padding:0}
+  .logo{font-size:16px;margin-right:auto;gap:4px}
   header .sp{display:none}
   .row{grid-template-columns:84px minmax(0,1fr) 52px 28px}
   .lforow{margin-left:0}
@@ -335,7 +341,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 </dialog>
 
 <dialog id="dExport">
-  <div class="dh"><h2>Export</h2><button class="btn ico ghost" data-close>✕</button></div>
+  <div class="dh"><h2>Save options</h2><button class="btn ico ghost" data-close>✕</button></div>
   <div class="db">
     <div class="fl">Type</div>
     <div class="seg" data-k="type"><button data-v="image" class="on">Image</button><button data-v="video">Video</button></div>
@@ -359,7 +365,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
     <div id="prog" hidden><i></i></div>
     <div id="outWrap"></div>
   </div>
-  <div class="df"><button class="btn" data-close>Close</button><button class="btn" id="exSave" hidden>Save file</button><button class="btn pri" id="exGo">Export</button></div>
+  <div class="df"><button class="btn" data-close>Close</button><button class="btn" id="exSave" hidden>Try saving again</button><button class="btn pri" id="exGo">Save</button></div>
 </dialog>
 
 <dialog id="dSettings">
@@ -1099,7 +1105,7 @@ cropBox.addEventListener('pointerdown',e=>{e.preventDefault();const h=e.target.d
 addEventListener('resize',()=>{if(cropping)placeCrop()});
 
 /* ================= EXPORT ================= */
-const dEx=document.getElementById('dExport');const ex={type:'image',ifmt:'png',iscale:'1',len:'5',vfmt:'mp4',fps:'30',q:'10'};
+const dEx=document.getElementById('dExport');const ex=Object.assign({type:'image',ifmt:'png',iscale:'1',len:'5',vfmt:'mp4',fps:'30',q:'10'},load('fxlyr.export')||{});
 let downloads=null;(async()=>{try{downloads=await window.claude?.use?.('downloads')}catch(e){downloads=null}})();
 const mp4Mime=['video/mp4;codecs=avc1.42E01F','video/mp4;codecs=avc1','video/mp4'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
 const webmMime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
@@ -1110,12 +1116,15 @@ function exInfo(){const isV=ex.type==='video';document.getElementById('exImg').h
  if(isV){t+=!mp4Mime&&!webmMime?' · video recording is not supported in this browser':ex.vfmt==='mp4'&&!mp4Mime?' · MP4 not available here, WebM will be used':'';
   if(!animated()&&!src.video)t+=' · nothing is moving, so the clip will be a still frame'}
  document.getElementById('exInfo').textContent=t}
-dEx.addEventListener('click',e=>{const b=e.target.closest('.seg[data-k] button');if(!b)return;ex[b.parentNode.dataset.k]=b.dataset.v;exInfo()});
-document.getElementById('bExport').onclick=()=>{if(!src.ready)return;document.getElementById('outWrap').innerHTML='';document.getElementById('exSave').hidden=true;document.getElementById('prog').hidden=true;document.getElementById('exGo').disabled=false;exInfo();dEx.showModal()};
+dEx.addEventListener('click',e=>{const b=e.target.closest('.seg[data-k] button');if(!b)return;ex[b.parentNode.dataset.k]=b.dataset.v;save('fxlyr.export',ex);exInfo()});
+function openEx(){if(!src.ready)return;document.getElementById('outWrap').innerHTML='';document.getElementById('exSave').hidden=true;document.getElementById('prog').hidden=true;document.getElementById('exGo').disabled=false;exInfo();dEx.showModal()}
+document.getElementById('bExOpts').onclick=openEx;
+document.getElementById('bExport').onclick=()=>{if(!src.ready||exporting)return;if(ex.type==='video'){openEx();document.getElementById('exGo').click();return}quickSave()};
+let quick=false;async function quickSave(){quick=true;toast('Saving…',8000);try{await doExport()}finally{quick=false}}
 let outBlob=null,outName='';
 const APP=window.FxlyrAndroid;
 function blobB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)})}
-async function offer(){if(!outBlob)return;
+async function offer(){if(!outBlob)return false;let res=true;
  if(APP){const mime=(outBlob.type||'').split(';')[0]||(/\.mp4$/.test(outName)?'video/mp4':/\.webm$/.test(outName)?'video/webm':/\.png$/.test(outName)?'image/png':'image/jpeg');
   const btn=document.getElementById('exSave');btn.disabled=true;
   try{let ok=false;
@@ -1125,29 +1134,33 @@ async function offer(){if(!outBlob)return;
     ok=APP.finish(id,ok)&&ok;if(!ok)throw new Error(APP.error()||'write failed')}
    else ok=APP.save(outName,await blobB64(outBlob),mime);
    document.getElementById('exInfo').textContent=`${outName} · ${(outBlob.size/1048576).toFixed(2)} MB`;
-   toast(ok?(mime.startsWith('video')?'Saved to Movies/FXLYR':'Saved to Pictures/FXLYR'):'Could not save the file',2500)}
-  catch(e){document.getElementById('exInfo').textContent='Save failed: '+(e.message||e);toast('Could not save: '+(e.message||e),4000)}
-  btn.disabled=false;return}
+   res=ok;toast(ok?(mime.startsWith('video')?'Saved to Movies/FXLYR':'Saved to Pictures/FXLYR'):'Could not save the file',2500)}
+  catch(e){res=false;document.getElementById('exInfo').textContent='Save failed: '+(e.message||e);toast('Could not save: '+(e.message||e),4000)}
+  btn.disabled=false;return res}
  if(!downloads){const f=new File([outBlob],outName,{type:outBlob.type});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')return}}
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(outBlob);a.download=outName;document.body.appendChild(a);a.click();a.remove();toast('Saved',1500);return}catch(e){}
-  toast('Long-press the preview to save it',3500);return}
- try{await downloads.save({filename:outName,data:outBlob});toast('Saved')}catch(e){const c=e&&e.code;toast(c==='declined'?'Save cancelled':c==='host_unavailable'?'Open this page in a browser to save files':'Could not save the file',3000)}}
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return true}catch(e){if(e&&e.name==='AbortError')return true;toast('Tap “Save to Photos” to finish',3000);return false}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(outBlob);a.download=outName;document.body.appendChild(a);a.click();a.remove();toast('Saved',1500);return true}catch(e){}
+  toast('Long-press the preview to save it',3500);return false}
+ try{await downloads.save({filename:outName,data:outBlob});toast('Saved');return true}catch(e){const c=e&&e.code;toast(c==='declined'?'Save cancelled':c==='host_unavailable'?'Open this page in a browser to save files':'Could not save the file',3000);return c==='declined'}}
 document.getElementById('exSave').onclick=offer;if(!window.claude&&navigator.canShare&&/iPhone|iPad/.test(navigator.userAgent))document.getElementById('exSave').textContent='Save to Photos';if(window.FxlyrAndroid)document.getElementById('exSave').textContent='Save to gallery';
 function showOut(blob,name,isVideo){outBlob=blob;outName=name;const url=URL.createObjectURL(blob);const w=document.getElementById('outWrap');
  w.innerHTML=isVideo?`<video src="${url}" controls loop playsinline autoplay muted></video>`:`<img src="${url}" alt="Exported image">`;
- document.getElementById('exSave').hidden=false;document.getElementById('exInfo').textContent=`${name} · ${(blob.size/1048576).toFixed(2)} MB`}
+ document.getElementById('exInfo').textContent=`${name} · ${(blob.size/1048576).toFixed(2)} MB`}
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`};
-document.getElementById('exGo').onclick=async()=>{const go=document.getElementById('exGo');go.disabled=true;
+document.getElementById('exGo').onclick=()=>doExport();
+async function doExport(){const go=document.getElementById('exGo');go.disabled=true;
  try{if(ex.type==='image'){exporting='image';const s=sizeFor(0,+ex.iscale);if(src.video)upload();render(s.w,s.h,st.layers);
    let blob=await new Promise(r=>cv.toBlob(r,ex.ifmt==='png'?'image/png':'image/jpeg',.95));
    if(!blob&&ex.ifmt==='png')blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.95));
    if(!blob){const k=Math.min(1,4096/Math.max(s.w,s.h));render(Math.round(s.w*k/2)*2,Math.round(s.h*k/2)*2,st.layers);blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.95))}
    if(!blob)throw new Error('the image is too large for this phone; try 0.5× size');exporting=null;dirty=true;
    showOut(blob,`fxlyr-${stamp()}.${blob.type==='image/png'?'png':'jpg'}`,false)}
-  else await recordVideo()}
+  else await recordVideo();
+  await autoSave()}
  catch(e){console.error(e);document.getElementById('exInfo').textContent='Export failed: '+(e.message||e);toast('Export failed: '+(e.message||e),4000);exporting=null;dirty=true;document.getElementById('prog').hidden=true}
- go.disabled=false};
+ go.disabled=false}
+async function autoSave(){const r=await offer();if(r!==false&&quick&&dEx.open&&ex.type!=='video')dEx.close();if(r===false){document.getElementById('exSave').hidden=false;if(quick)openExShowing()}}
+function openExShowing(){if(!dEx.open)dEx.showModal();document.getElementById('exSave').hidden=false}
 async function recordVideo(){const mime=(ex.vfmt==='mp4'&&mp4Mime)||webmMime||mp4Mime;if(!mime||!cv.captureStream)throw new Error('video recording is not supported in this browser');
  const fpsv=+ex.fps;let len=ex.len==='src'&&src.video?src.el.duration:+ex.len;len=Math.min(len||5,120);
  const s=sizeFor(0,1);const stream=cv.captureStream(fpsv);const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:+ex.q*1e6});const chunks=[];
