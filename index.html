@@ -1116,8 +1116,18 @@ let outBlob=null,outName='';
 const APP=window.FxlyrAndroid;
 function blobB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)})}
 async function offer(){if(!outBlob)return;
- if(APP){try{const ok=APP.save(outName,await blobB64(outBlob),outBlob.type||(/\.mp4$/.test(outName)?'video/mp4':/\.webm$/.test(outName)?'video/webm':/\.png$/.test(outName)?'image/png':'image/jpeg'));
-   toast(ok?(outBlob.type.startsWith('video')?'Saved to Movies/FXLYR':'Saved to Pictures/FXLYR'):'Could not save the file',2500)}catch(e){toast('Could not save the file',2500)}return}
+ if(APP){const mime=(outBlob.type||'').split(';')[0]||(/\.mp4$/.test(outName)?'video/mp4':/\.webm$/.test(outName)?'video/webm':/\.png$/.test(outName)?'image/png':'image/jpeg');
+  const btn=document.getElementById('exSave');btn.disabled=true;
+  try{let ok=false;
+   if(APP.begin){const id=APP.begin(outName,mime);if(!id)throw new Error(APP.error()||'could not create the file');const CH=786432;ok=true;
+    for(let o=0;o<outBlob.size;o+=CH){if(!APP.append(id,await blobB64(outBlob.slice(o,o+CH)))){ok=false;break}
+     document.getElementById('exInfo').textContent=`Saving… ${Math.min(100,Math.round((o+CH)/outBlob.size*100))}%`;await new Promise(r=>setTimeout(r,0))}
+    ok=APP.finish(id,ok)&&ok;if(!ok)throw new Error(APP.error()||'write failed')}
+   else ok=APP.save(outName,await blobB64(outBlob),mime);
+   document.getElementById('exInfo').textContent=`${outName} · ${(outBlob.size/1048576).toFixed(2)} MB`;
+   toast(ok?(mime.startsWith('video')?'Saved to Movies/FXLYR':'Saved to Pictures/FXLYR'):'Could not save the file',2500)}
+  catch(e){document.getElementById('exInfo').textContent='Save failed: '+(e.message||e);toast('Could not save: '+(e.message||e),4000)}
+  btn.disabled=false;return}
  if(!downloads){const f=new File([outBlob],outName,{type:outBlob.type});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(outBlob);a.download=outName;document.body.appendChild(a);a.click();a.remove();toast('Saved',1500);return}catch(e){}
@@ -1130,10 +1140,13 @@ function showOut(blob,name,isVideo){outBlob=blob;outName=name;const url=URL.crea
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`};
 document.getElementById('exGo').onclick=async()=>{const go=document.getElementById('exGo');go.disabled=true;
  try{if(ex.type==='image'){exporting='image';const s=sizeFor(0,+ex.iscale);if(src.video)upload();render(s.w,s.h,st.layers);
-   const blob=await new Promise(r=>cv.toBlob(r,ex.ifmt==='png'?'image/png':'image/jpeg',.95));exporting=null;dirty=true;
-   showOut(blob,`fxlyr-${stamp()}.${ex.ifmt==='png'?'png':'jpg'}`,false)}
+   let blob=await new Promise(r=>cv.toBlob(r,ex.ifmt==='png'?'image/png':'image/jpeg',.95));
+   if(!blob&&ex.ifmt==='png')blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.95));
+   if(!blob){const k=Math.min(1,4096/Math.max(s.w,s.h));render(Math.round(s.w*k/2)*2,Math.round(s.h*k/2)*2,st.layers);blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.95))}
+   if(!blob)throw new Error('the image is too large for this phone; try 0.5× size');exporting=null;dirty=true;
+   showOut(blob,`fxlyr-${stamp()}.${blob.type==='image/png'?'png':'jpg'}`,false)}
   else await recordVideo()}
- catch(e){console.error(e);toast('Export failed: '+(e.message||e),3500);exporting=null;dirty=true}
+ catch(e){console.error(e);document.getElementById('exInfo').textContent='Export failed: '+(e.message||e);toast('Export failed: '+(e.message||e),4000);exporting=null;dirty=true;document.getElementById('prog').hidden=true}
  go.disabled=false};
 async function recordVideo(){const mime=(ex.vfmt==='mp4'&&mp4Mime)||webmMime||mp4Mime;if(!mime||!cv.captureStream)throw new Error('video recording is not supported in this browser');
  const fpsv=+ex.fps;let len=ex.len==='src'&&src.video?src.el.duration:+ex.len;len=Math.min(len||5,120);
